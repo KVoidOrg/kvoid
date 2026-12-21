@@ -4,6 +4,9 @@
 #include <stdnoreturn.h>
 #include <limine.h>
 
+#include <drivers/video/earlycon.h>
+#include <kernel/printk.h>
+
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
 
@@ -37,20 +40,6 @@ static noreturn void hcf(void)
     }
 }
 
-// Print a nice pattern to a framebuffer as an example.
-static void fb_pattern(struct limine_framebuffer *fb)
-{
-    volatile uint32_t *fb_ptr = fb->address;
-    for (size_t y = 0; y < fb->height; y++) {
-        for (size_t x = 0; x < fb->width; x++) {
-            uint8_t red = x * 255 / fb->width;
-            uint8_t blue = x * 255 / fb->width;
-            uint8_t green = y * 255 / fb->height;
-            fb_ptr[y * (fb->pitch / 4) + x] = red << 16 | blue << 8 | green;
-        }
-    }
-}
-
 void kernel_main(void)
 {
     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
@@ -63,19 +52,14 @@ void kernel_main(void)
         hcf();
     }
 
-    struct limine_framebuffer_response *response =
+    struct limine_framebuffer_response *fb_response =
         framebuffer_request.response;
 
-    // Print the pattern to every framebuffer.
-    for (size_t i = 0; i < response->framebuffer_count; i++) {
-        struct limine_framebuffer *fb = response->framebuffers[i];
-
-        if (fb->memory_model != LIMINE_FRAMEBUFFER_RGB || fb->bpp != 32) {
-            hcf();
-        }
-
-        fb_pattern(fb);
+    if (earlycon_init(fb_response) < 0) {
+        hcf();
     }
+
+    printk(LOG_OK, "KVoid booted successfully.\n");
 
     // We're done, just hang...
     hcf();
