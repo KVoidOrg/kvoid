@@ -86,6 +86,7 @@ override CFLAGS += \
     -Wall \
     -Wextra \
     -std=gnu11 \
+    -DPRINTF_INCLUDE_CONFIG_H \
     -ffreestanding \
     -fno-builtin \
     -fno-exceptions \
@@ -103,6 +104,7 @@ override CFLAGS += \
 override CPPFLAGS := \
     -nostdinc \
     -I src \
+    -I src/include \
     -I limine-protocol/include \
     -isystem freestanding-c-hdrs/include \
     $(CPPFLAGS) \
