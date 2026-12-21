@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
-#include <memory.h>
+#include <lib/string.h>
 
 // GCC and Clang reserve the right to generate calls to the following 4
 // functions even if they are not directly called. They must be implemented as
@@ -10,7 +10,8 @@
 #ifdef memcpy
 #   undef memcpy
 #endif
-void *memcpy(void *restrict dest, const void *restrict src, size_t n) {
+void *memcpy(void *restrict dest, const void *restrict src, size_t n)
+{
     uint8_t *pdest = dest;
     const uint8_t *psrc = src;
 
@@ -24,7 +25,8 @@ void *memcpy(void *restrict dest, const void *restrict src, size_t n) {
 #ifdef memset
 #   undef memset
 #endif
-void *memset(void *s, int c, size_t n) {
+void *memset(void *s, int c, size_t n)
+{
     uint8_t *p = s;
 
     for (size_t i = 0; i < n; i++) {
@@ -37,7 +39,8 @@ void *memset(void *s, int c, size_t n) {
 #ifdef memmove
 #   undef memmove
 #endif
-void *memmove(void *dest, const void *src, size_t n) {
+void *memmove(void *dest, const void *src, size_t n)
+{
     uint8_t *pdest = dest;
     const uint8_t *psrc = src;
 
@@ -57,7 +60,8 @@ void *memmove(void *dest, const void *src, size_t n) {
 #ifdef memcmp
 #   undef memcmp
 #endif
-int memcmp(const void *s1, const void *s2, size_t n) {
+int memcmp(const void *s1, const void *s2, size_t n)
+{
     const uint8_t *p1 = s1;
     const uint8_t *p2 = s2;
 
