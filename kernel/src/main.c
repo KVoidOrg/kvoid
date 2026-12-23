@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdnoreturn.h>
 #include <limine.h>
+#include <mm/pmm/pmm.h>
 
 #include <drivers/video/earlycon.h>
 #include <kernel/printk.h>
@@ -15,6 +16,18 @@ static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
 __attribute__((used, section(".limine_requests")))
 static volatile struct limine_framebuffer_request framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_memmap_request memmap_request = {
+    .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_hhdm_request hhdm_request = {
+    .id = LIMINE_HHDM_REQUEST_ID,
     .revision = 0
 };
 
@@ -60,6 +73,26 @@ void kernel_main(void)
     }
 
     printk(LOG_OK, "KVoid booted successfully.\n");
+
+    if (hhdm_request.response == NULL) {
+        printk(LOG_FAIL, "Unable to obtain the hhdm.\n");
+        hcf();
+    }
+
+    struct limine_hhdm_response *hhdm =
+        hhdm_request.response;
+
+    if (memmap_request.response == NULL) {
+        printk(LOG_FAIL, "Unable to obtain the memory map.\n");
+        hcf();
+    }
+
+    struct limine_memmap_response *memmap =
+        memmap_request.response;
+
+    if (!pmm_init(memmap, hhdm)) {
+        printk(LOG_FAIL, "Unable to initialize PMM.\n");
+    }
 
     // We're done, just hang...
     hcf();
