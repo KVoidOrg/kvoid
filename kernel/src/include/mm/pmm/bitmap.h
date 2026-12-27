@@ -1,5 +1,5 @@
-#ifndef BITMAP_H
-#define BITMAP_H
+#ifndef KVOID_BITMAP_H
+#define KVOID_BITMAP_H
 
 #include <stdint.h>
 #include <stddef.h>
