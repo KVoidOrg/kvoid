@@ -1,18 +1,13 @@
-#ifndef PMM_H
-#define PMM_H
+#ifndef KVOID_PMM_H
+#define KVOID_PMM_H
 
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
 #include <limine.h>
 
-#define PAGE_SIZE 4096ULL
-
-bool pmm_init(
-    struct limine_memmap_response *memmap,
-    struct limine_hhdm_response *hhdm
-);
-bool pmm_alloc_page(uint64_t *out_phys);
-bool pmm_free_page(uint64_t address);
+int pmm_init(struct limine_memmap_response *memmap);
+int pmm_alloc_page(uintptr_t *out_phys);
+int pmm_free_page(uintptr_t address);
 
 #endif
