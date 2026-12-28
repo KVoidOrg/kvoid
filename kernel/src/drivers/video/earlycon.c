@@ -30,6 +30,10 @@ int earlycon_init(struct limine_framebuffer_response *fb_response)
         true
     );
 
+    if (ft_ctx == NULL) {
+        return -1;
+    }
+
     return 0;
 }
 
